@@ -59,6 +59,7 @@ html,body,.app-shell { touch-action:pan-y; }
 .sheet[open] { display:block; position:fixed; inset:8dvh 0 0; width:100%; height:auto; min-height:0; max-height:none; margin:0 auto; border-radius:24px 24px 0 0; }
 .sheet[open] form { height:100%; max-height:none; padding-bottom:calc(25px + env(safe-area-inset-bottom)); }
 .sheet input,.sheet select { scroll-margin-block:32px; }
+.sheet input[type="date"] { width:100%; max-width:100%; min-width:0; -webkit-appearance:none; appearance:none; }
 .confirmation-copy { color:var(--muted); font-size:14px; line-height:1.5; margin:0 0 22px; }
 .confirmation-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:auto; }
 .secondary-button,.danger-button { min-height:48px; border-radius:12px; font-weight:800; font-size:14px; }

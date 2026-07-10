@@ -1,4 +1,4 @@
-const CACHE = 'ngatur-duit-v21';
+const CACHE = 'ngatur-duit-v22';
 const ASSETS = ['./', './index.html', './insights.html', './styles.css', './app.js', './insights.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
