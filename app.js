@@ -131,7 +131,7 @@ $('#confirm-delete').onclick=()=>{ if (!pendingDeleteId) return; state.expenses=
 document.addEventListener('click',e=>{ if(e.target.dataset.close)e.target.closest('dialog').close(); if(e.target.dataset.space){state.selectedSpace=e.target.dataset.space;render()} if(e.target.dataset.delete){requestDelete(e.target.dataset.delete)} }); $('#refresh-rates').onclick=refreshRates;
 render();
 $('#rate-status').textContent = state.rateTime ? 'Using saved rates' : 'Offline rates ready';
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=23');
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=24');
 
 // Prefer a browser-friendly rate source, but always retain a conversion value.
 // This prevents a temporary network outage from incorrectly counting HKD as TWD.
