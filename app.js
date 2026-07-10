@@ -20,43 +20,39 @@ function enableSheetSwipeDismiss(selector) {
   const form = sheet?.querySelector('form');
   if (!sheet || !form) return;
   let startY = 0;
-  let startScrollTop = 0;
+  let startX = 0;
   let distance = 0;
-  let dragging = false;
-  let dragMode = '';
+  let tracking = false;
   const reset = () => {
     sheet.classList.remove('is-dragging', 'is-settling', 'is-closing');
     sheet.style.removeProperty('transform');
   };
-  form.addEventListener('pointerdown', event => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    // Controls keep their normal tap, typing, and scrolling behaviour. The
-    // rest of the sheet (heading, labels, whitespace, and handle) can dismiss.
+  // Let the browser perform normal upward scrolling. Only a clear downward
+  // pull from the top of the form takes over to dismiss the sheet.
+  form.addEventListener('touchstart', event => {
+    const touch = event.touches[0];
+    if (!touch || form.scrollTop > 0) return;
     if (event.target.closest('input, select, textarea, button, a, .subscription-list')) return;
-    dragging = true; distance = 0; startY = event.clientY; startScrollTop = form.scrollTop;
-    dragMode = startScrollTop > 0 ? 'scroll' : 'pending';
+    startY = touch.clientY; startX = touch.clientX; distance = 0; tracking = true;
+  }, { passive: true });
+  form.addEventListener('touchmove', event => {
+    if (!tracking) return;
+    const touch = event.touches[0];
+    if (!touch) return;
+    const vertical = touch.clientY - startY;
+    const horizontal = Math.abs(touch.clientX - startX);
+    // An upward or sideways move stays a normal phone gesture.
+    if (vertical <= 0 || horizontal > vertical) { tracking = false; return; }
+    distance = vertical;
+    if (distance < 5) return;
+    event.preventDefault();
     sheet.classList.add('is-dragging');
-    sheet.setPointerCapture?.(event.pointerId);
-  });
-  form.addEventListener('pointermove', event => {
-    if (!dragging) return;
-    const delta = event.clientY - startY;
-    if (dragMode === 'pending' && Math.abs(delta) > 5) dragMode = delta > 0 ? 'dismiss' : 'scroll';
-    if (dragMode === 'scroll') {
-      form.scrollTop = Math.max(0, startScrollTop - delta);
-      // Once a downward scroll reaches the top, a further pull becomes a
-      // natural sheet-dismiss gesture.
-      if (form.scrollTop === 0 && delta > 0) { dragMode = 'dismiss'; startY = event.clientY; distance = 0; }
-      return;
-    }
-    if (dragMode !== 'dismiss') return;
-    distance = Math.max(0, event.clientY - startY);
     sheet.style.transform = `translateY(${distance}px)`;
-  });
+  }, { passive: false });
   const finishDrag = () => {
-    if (!dragging) return;
-    dragging = false;
-    if (dragMode === 'dismiss' && distance > 110) {
+    if (!tracking) return;
+    tracking = false;
+    if (distance > 96) {
       sheet.classList.remove('is-dragging');
       sheet.classList.add('is-closing');
       sheet.style.transform = 'translateY(100%)';
@@ -64,13 +60,13 @@ function enableSheetSwipeDismiss(selector) {
       return;
     }
     sheet.classList.remove('is-dragging');
-    if (dragMode !== 'dismiss') return;
+    if (distance < 5) return;
     sheet.classList.add('is-settling');
     sheet.style.transform = 'translateY(0)';
     setTimeout(reset, 220);
   };
-  form.addEventListener('pointerup', finishDrag);
-  form.addEventListener('pointercancel', finishDrag);
+  form.addEventListener('touchend', finishDrag, { passive: true });
+  form.addEventListener('touchcancel', finishDrag, { passive: true });
 }
 ['#expense-dialog', '#trip-dialog', '#subscriptions-dialog'].forEach(enableSheetSwipeDismiss);
 // iOS can ignore the viewport zoom hint for accessibility. These listeners
@@ -162,7 +158,7 @@ function animateMonthChange(direction) {
   shell.classList.remove('month-transition-previous', 'month-transition-next', 'month-transition-jump');
   void shell.offsetWidth;
   shell.classList.add(className);
-  setTimeout(() => shell.classList.remove(className), 320);
+  setTimeout(() => shell.classList.remove(className), 560);
 }
 function setMonth(month, direction = 'jump') {
   state.month = month;
