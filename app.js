@@ -9,7 +9,7 @@ SYMBOLS.IDR = 'Rp';
 ICONS.Subscriptions = '↻';
 let state = { month: new Date().toISOString().slice(0,7), selectedSpace: 'home', baseCurrency: localStorage.getItem('nd-base-currency') || 'TWD', theme: localStorage.getItem('nd-theme') || 'ocean', expenses: store.get('nd-expenses', []), trips: store.get('nd-trips', []), subscriptions: store.get('nd-subscriptions', []), rates: {...FALLBACK_RATES, ...store.get('nd-rates', {})}, rateTime: localStorage.getItem('nd-rate-time') || '' };
 const $ = s => document.querySelector(s); const monthTitle = m => new Intl.DateTimeFormat('en',{month:'long',year:'numeric'}).format(new Date(m+'-02'));
-let pendingDeleteId = null;
+let pendingDelete = null;
 // Close buttons are bound directly so a dialog can always be dismissed, even if
 // a parent click handler or a form event changes later.
 document.querySelectorAll('[data-close]').forEach(button => {
@@ -76,7 +76,7 @@ function render() {
   $('#monthly-total').textContent = money(total); $('#summary-detail').textContent = entries.length ? `${entries.length} expense${entries.length===1?'':'s'} across ${new Set(entries.map(e=>e.currency)).size} currenc${new Set(entries.map(e=>e.currency)).size===1?'y':'ies'}.` : 'Add your first expense to get started.';
   $('#expense-count').textContent = `${entries.length} entr${entries.length===1?'y':'ies'}`;
   const spaces = currentSpaces(); if (!spaces.some(s=>s.id===state.selectedSpace)) state.selectedSpace='home';
-  $('#spaces').innerHTML = spaces.map(s=>{ const spend=entries.filter(e=>e.space===s.id).reduce((n,e)=>n+expenseValue(e),0); return `<article class="space-card ${s.id===state.selectedSpace?'selected':''}"><button data-space="${s.id}"><div class="flag">${spaceIcon(s.id)}</div><strong>${s.name}</strong><small>${s.id==='home'?'Monthly everyday costs':`${s.start.slice(5).replace('-', '/') } – ${s.end.slice(5).replace('-', '/') } · ${s.currency}`}</small><div class="space-total">${money(spend)}</div></button></article>` }).join('');
+  $('#spaces').innerHTML = spaces.map(s=>{ const spend=entries.filter(e=>e.space===s.id).reduce((n,e)=>n+expenseValue(e),0); const isTrip=!['home','subscriptions'].includes(s.id); return `<article class="space-card ${s.id===state.selectedSpace?'selected':''}"><button class="space-select" data-space="${s.id}"><div class="flag">${spaceIcon(s.id)}</div><strong>${s.name}</strong><small>${s.id==='home'?'Monthly everyday costs':`${s.start.slice(5).replace('-', '/') } – ${s.end.slice(5).replace('-', '/') } · ${s.currency}`}</small><div class="space-total">${money(spend)}</div></button>${isTrip?`<button class="trip-remove" data-delete-trip="${s.id}" aria-label="Delete ${escapeHtml(s.name)}">×</button>`:''}</article>` }).join('');
   const filtered = entries.filter(e=>state.selectedSpace==='home' ? e.space==='home' : e.space===state.selectedSpace).sort((a,b)=>b.date.localeCompare(a.date));
   $('#expense-list').innerHTML = filtered.length ? filtered.map(e=>`<article class="expense-item"><div class="expense-icon">${ICONS[e.category]||'•'}</div><div class="expense-info"><strong>${escapeHtml(e.description)}</strong><small>${e.category} · ${new Date(e.date+'T12:00').toLocaleDateString('en',{month:'short',day:'numeric'})}</small></div><div class="expense-value">${money(e.amount,e.currency)}${e.currency!==state.baseCurrency?`<small>${money(expenseValue(e))}</small>`:''}</div><button class="delete" data-delete="${e.id}" aria-label="Delete ${escapeHtml(e.description)}">×</button></article>`).join('') : $('#empty-state').innerHTML;
 }
@@ -102,9 +102,26 @@ $('#month-form').onsubmit=event=>{ event.preventDefault(); state.month=`${$('#ch
 $('#month-picker').onchange=e=>{state.month=e.target.value; state.selectedSpace='home';render()}; $('#previous-month').onclick=()=>{let d=new Date(state.month+'-01');d.setMonth(d.getMonth()-1);state.month=d.toISOString().slice(0,7);state.selectedSpace='home';render()}; $('#next-month').onclick=()=>{let d=new Date(state.month+'-01');d.setMonth(d.getMonth()+1);state.month=d.toISOString().slice(0,7);state.selectedSpace='home';render()};
 $('#expense-form').onsubmit=e=>{e.preventDefault(); const f=e.target; state.expenses.push({id:crypto.randomUUID(),description:$('#expense-description').value.trim(),amount:Number($('#expense-amount').value),currency:$('#expense-currency').value,date:$('#expense-date').value,space:$('#expense-space').value,category:$('#expense-category').value,rateSnapshot:{...state.rates},rateDate:state.rateTime ? state.rateTime.slice(0,10) : new Date().toISOString().slice(0,10)});save(); $('#expense-dialog').close();render()};
 $('#trip-form').onsubmit=e=>{e.preventDefault(); if($('#trip-end').value < $('#trip-start').value) return alert('Your end date must be after your start date.'); const id=crypto.randomUUID(); state.trips.push({id,name:$('#trip-name').value.trim(),start:$('#trip-start').value,end:$('#trip-end').value,currency:$('#trip-currency').value}); save(); state.selectedSpace=id; $('#trip-dialog').close();render()};
-function requestDelete(expenseId) { pendingDeleteId = expenseId; $('#delete-dialog').showModal(); }
-$('#confirm-delete').onclick=()=>{ if (!pendingDeleteId) return; state.expenses=state.expenses.filter(expense=>expense.id!==pendingDeleteId); pendingDeleteId=null; save(); $('#delete-dialog').close(); render(); };
-document.addEventListener('click',e=>{ if(e.target.dataset.close)e.target.closest('dialog').close(); if(e.target.dataset.space){state.selectedSpace=e.target.dataset.space;render()} if(e.target.dataset.delete){requestDelete(e.target.dataset.delete)} }); $('#refresh-rates').onclick=refreshRates;
+function requestDelete(kind, id) {
+  pendingDelete = { kind, id };
+  const isTrip = kind === 'trip';
+  $('#delete-eyebrow').textContent = isTrip ? 'REMOVE TRIP' : 'REMOVE EXPENSE';
+  $('#delete-title').textContent = isTrip ? 'Delete this trip?' : 'Delete this expense?';
+  $('#delete-copy').textContent = isTrip ? 'This trip and every expense inside it will be removed from this device. This action cannot be undone.' : 'This entry will be removed from this device. This action cannot be undone.';
+  $('#delete-dialog').showModal();
+}
+$('#confirm-delete').onclick=()=>{
+  if (!pendingDelete) return;
+  if (pendingDelete.kind === 'trip') {
+    state.trips = state.trips.filter(trip => trip.id !== pendingDelete.id);
+    state.expenses = state.expenses.filter(expense => expense.space !== pendingDelete.id);
+    state.selectedSpace = 'home';
+  } else {
+    state.expenses = state.expenses.filter(expense => expense.id !== pendingDelete.id);
+  }
+  pendingDelete = null; save(); $('#delete-dialog').close(); render();
+};
+document.addEventListener('click',e=>{ if(e.target.dataset.close)e.target.closest('dialog').close(); if(e.target.dataset.space){state.selectedSpace=e.target.dataset.space;render()} if(e.target.dataset.delete){requestDelete('expense', e.target.dataset.delete)} if(e.target.dataset.deleteTrip){requestDelete('trip', e.target.dataset.deleteTrip)} }); $('#refresh-rates').onclick=refreshRates;
 render();
 $('#rate-status').textContent = state.rateTime ? 'Using saved rates' : 'Offline rates ready';
 // The first versions used an offline service worker that could hold on to old

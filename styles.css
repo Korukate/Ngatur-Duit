@@ -49,6 +49,10 @@ body { width:100%; max-width:100%; overflow-x:hidden; position:relative; }
 .topbar > *,.month-nav > *,.section-head > * { min-width:0; }
 .spaces { width:100%; max-width:100%; overscroll-behavior-x:contain; touch-action:pan-x; }
 .space-actions { min-width:0; }
+.space-card { position:relative; }
+.space-select { min-height:100%; }
+.space-card .trip-remove { position:absolute; top:7px; right:8px; width:25px; height:25px; padding:0; border-radius:50%; background:var(--surface); color:var(--muted); font-size:19px; line-height:1; text-align:center; box-shadow:none; z-index:1; }
+.trip-remove:active { background:#fee2e2; color:#dc2626; }
 
 /* Native-app interaction constraints: no document-level horizontal panning. */
 html,body,.app-shell { touch-action:pan-y; }

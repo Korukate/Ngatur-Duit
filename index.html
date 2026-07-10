@@ -7,9 +7,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Ngatur Duit" />
-    <link rel="manifest" href="manifest.webmanifest?v=26" />
+    <link rel="manifest" href="manifest.webmanifest?v=27" />
     <link rel="apple-touch-icon" href="icon.png?v=2" />
-    <link rel="stylesheet" href="styles.css?v=26" />
+    <link rel="stylesheet" href="styles.css?v=27" />
     <title>Ngatur Duit</title>
   </head>
   <body>
@@ -97,9 +97,9 @@
     <dialog id="delete-dialog" class="sheet confirmation-sheet">
       <form method="dialog">
         <div class="sheet-handle"></div>
-        <div class="sheet-heading"><div><p class="eyebrow">REMOVE EXPENSE</p><h2>Delete this expense?</h2></div><button class="close" type="button" data-close>×</button></div>
-        <p class="confirmation-copy">This entry will be removed from this device. This action cannot be undone.</p>
-        <div class="confirmation-actions"><button class="secondary-button" type="button" data-close>Keep expense</button><button class="danger-button" id="confirm-delete" type="button">Delete</button></div>
+        <div class="sheet-heading"><div><p class="eyebrow" id="delete-eyebrow">REMOVE EXPENSE</p><h2 id="delete-title">Delete this expense?</h2></div><button class="close" type="button" data-close>×</button></div>
+        <p class="confirmation-copy" id="delete-copy">This entry will be removed from this device. This action cannot be undone.</p>
+        <div class="confirmation-actions"><button class="secondary-button" type="button" data-close>Keep</button><button class="danger-button" id="confirm-delete" type="button">Delete</button></div>
       </form>
     </dialog>
 
@@ -119,6 +119,6 @@
     </dialog>
 
     <template id="empty-state"><div class="empty-state"><span>✦</span><h3>No expenses yet</h3><p>Tap the + button to add one.</p></div></template>
-    <script src="app.js?v=26"></script>
+    <script src="app.js?v=27"></script>
   </body>
 </html>
