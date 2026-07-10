@@ -9,6 +9,7 @@ const convert = expense => { const rates = expense.rateSnapshot || state.rates; 
 const titleFor = month => new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(new Date(month + '-02'));
 document.documentElement.dataset.theme = state.theme === 'ocean' ? '' : state.theme;
 
+let chartAnimationFrame = 0;
 function drawChart(items, total) {
   const canvas = $('#expense-chart');
   const ratio = window.devicePixelRatio || 1;
@@ -16,10 +17,29 @@ function drawChart(items, total) {
   canvas.width = size * ratio; canvas.height = size * ratio;
   canvas.style.width = size + 'px'; canvas.style.height = size + 'px';
   const context = canvas.getContext('2d'); context.scale(ratio, ratio);
-  context.clearRect(0, 0, size, size);
-  if (!total) { context.beginPath(); context.arc(150, 150, 105, 0, Math.PI * 2); context.strokeStyle = '#e8eaf0'; context.lineWidth = 32; context.stroke(); return; }
-  let angle = -Math.PI / 2;
-  items.forEach((item, index) => { const sweep = (item.value / total) * Math.PI * 2; context.beginPath(); context.arc(150, 150, 105, angle, angle + sweep); context.strokeStyle = COLORS[index % COLORS.length]; context.lineWidth = 32; context.lineCap = 'butt'; context.stroke(); angle += sweep; });
+  const drawFrame = progress => {
+    context.clearRect(0, 0, size, size);
+    if (!total) { context.beginPath(); context.arc(150, 150, 105, 0, Math.PI * 2); context.strokeStyle = '#e8eaf0'; context.lineWidth = 32; context.stroke(); return; }
+    let angle = -Math.PI / 2;
+    let remaining = Math.PI * 2 * progress;
+    items.forEach((item, index) => {
+      const fullSweep = (item.value / total) * Math.PI * 2;
+      const sweep = Math.min(fullSweep, Math.max(0, remaining));
+      if (sweep > 0) { context.beginPath(); context.arc(150, 150, 105, angle, angle + sweep); context.strokeStyle = COLORS[index % COLORS.length]; context.lineWidth = 32; context.lineCap = 'butt'; context.stroke(); }
+      angle += fullSweep;
+      remaining -= fullSweep;
+    });
+  };
+  cancelAnimationFrame(chartAnimationFrame);
+  if (!total || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { drawFrame(1); return; }
+  const startedAt = performance.now();
+  const duration = 700;
+  const animate = now => {
+    const linear = Math.min((now - startedAt) / duration, 1);
+    drawFrame(1 - Math.pow(1 - linear, 3));
+    if (linear < 1) chartAnimationFrame = requestAnimationFrame(animate);
+  };
+  chartAnimationFrame = requestAnimationFrame(animate);
 }
 
 function render() {

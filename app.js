@@ -17,30 +17,46 @@ document.querySelectorAll('[data-close]').forEach(button => {
 });
 function enableSheetSwipeDismiss(selector) {
   const sheet = $(selector);
-  const handle = sheet?.querySelector('.sheet-handle');
-  if (!sheet || !handle) return;
+  const form = sheet?.querySelector('form');
+  if (!sheet || !form) return;
   let startY = 0;
+  let startScrollTop = 0;
   let distance = 0;
   let dragging = false;
+  let dragMode = '';
   const reset = () => {
     sheet.classList.remove('is-dragging', 'is-settling', 'is-closing');
     sheet.style.removeProperty('transform');
   };
-  handle.addEventListener('pointerdown', event => {
+  form.addEventListener('pointerdown', event => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    dragging = true; distance = 0; startY = event.clientY;
+    // Controls keep their normal tap, typing, and scrolling behaviour. The
+    // rest of the sheet (heading, labels, whitespace, and handle) can dismiss.
+    if (event.target.closest('input, select, textarea, button, a, .subscription-list')) return;
+    dragging = true; distance = 0; startY = event.clientY; startScrollTop = form.scrollTop;
+    dragMode = startScrollTop > 0 ? 'scroll' : 'pending';
     sheet.classList.add('is-dragging');
-    handle.setPointerCapture?.(event.pointerId);
+    sheet.setPointerCapture?.(event.pointerId);
   });
-  handle.addEventListener('pointermove', event => {
+  form.addEventListener('pointermove', event => {
     if (!dragging) return;
+    const delta = event.clientY - startY;
+    if (dragMode === 'pending' && Math.abs(delta) > 5) dragMode = delta > 0 ? 'dismiss' : 'scroll';
+    if (dragMode === 'scroll') {
+      form.scrollTop = Math.max(0, startScrollTop - delta);
+      // Once a downward scroll reaches the top, a further pull becomes a
+      // natural sheet-dismiss gesture.
+      if (form.scrollTop === 0 && delta > 0) { dragMode = 'dismiss'; startY = event.clientY; distance = 0; }
+      return;
+    }
+    if (dragMode !== 'dismiss') return;
     distance = Math.max(0, event.clientY - startY);
     sheet.style.transform = `translateY(${distance}px)`;
   });
   const finishDrag = () => {
     if (!dragging) return;
     dragging = false;
-    if (distance > 110) {
+    if (dragMode === 'dismiss' && distance > 110) {
       sheet.classList.remove('is-dragging');
       sheet.classList.add('is-closing');
       sheet.style.transform = 'translateY(100%)';
@@ -48,12 +64,13 @@ function enableSheetSwipeDismiss(selector) {
       return;
     }
     sheet.classList.remove('is-dragging');
+    if (dragMode !== 'dismiss') return;
     sheet.classList.add('is-settling');
     sheet.style.transform = 'translateY(0)';
     setTimeout(reset, 220);
   };
-  handle.addEventListener('pointerup', finishDrag);
-  handle.addEventListener('pointercancel', finishDrag);
+  form.addEventListener('pointerup', finishDrag);
+  form.addEventListener('pointercancel', finishDrag);
 }
 ['#expense-dialog', '#trip-dialog', '#subscriptions-dialog'].forEach(enableSheetSwipeDismiss);
 // iOS can ignore the viewport zoom hint for accessibility. These listeners
@@ -139,8 +156,22 @@ function openMonthDialog() {
   $('#month-dialog').showModal();
 }
 $('#month-picker-button').onclick=openMonthDialog;
-$('#month-form').onsubmit=event=>{ event.preventDefault(); state.month=`${$('#chosen-year').value}-${$('#chosen-month').value}`; state.selectedSpace='home'; $('#month-dialog').close(); render(); };
-$('#month-picker').onchange=e=>{state.month=e.target.value; state.selectedSpace='home';render()}; $('#previous-month').onclick=()=>{let d=new Date(state.month+'-01');d.setMonth(d.getMonth()-1);state.month=d.toISOString().slice(0,7);state.selectedSpace='home';render()}; $('#next-month').onclick=()=>{let d=new Date(state.month+'-01');d.setMonth(d.getMonth()+1);state.month=d.toISOString().slice(0,7);state.selectedSpace='home';render()};
+function animateMonthChange(direction) {
+  const shell = $('.app-shell');
+  const className = direction === 'previous' ? 'month-transition-previous' : (direction === 'jump' ? 'month-transition-jump' : 'month-transition-next');
+  shell.classList.remove('month-transition-previous', 'month-transition-next', 'month-transition-jump');
+  void shell.offsetWidth;
+  shell.classList.add(className);
+  setTimeout(() => shell.classList.remove(className), 320);
+}
+function setMonth(month, direction = 'jump') {
+  state.month = month;
+  state.selectedSpace = 'home';
+  render();
+  animateMonthChange(direction);
+}
+$('#month-form').onsubmit=event=>{ event.preventDefault(); setMonth(`${$('#chosen-year').value}-${$('#chosen-month').value}`); $('#month-dialog').close(); };
+$('#month-picker').onchange=e=>setMonth(e.target.value); $('#previous-month').onclick=()=>{let d=new Date(state.month+'-01');d.setMonth(d.getMonth()-1);setMonth(d.toISOString().slice(0,7),'previous')}; $('#next-month').onclick=()=>{let d=new Date(state.month+'-01');d.setMonth(d.getMonth()+1);setMonth(d.toISOString().slice(0,7),'next')};
 $('#expense-form').onsubmit=e=>{e.preventDefault(); const f=e.target; state.expenses.push({id:crypto.randomUUID(),description:$('#expense-description').value.trim(),amount:Number($('#expense-amount').value),currency:$('#expense-currency').value,date:$('#expense-date').value,space:$('#expense-space').value,category:$('#expense-category').value,rateSnapshot:{...state.rates},rateDate:state.rateTime ? state.rateTime.slice(0,10) : new Date().toISOString().slice(0,10)});save(); $('#expense-dialog').close();render()};
 $('#trip-form').onsubmit=e=>{e.preventDefault(); if($('#trip-end').value < $('#trip-start').value) return alert('Your end date must be after your start date.'); const id=crypto.randomUUID(); state.trips.push({id,name:$('#trip-name').value.trim(),start:$('#trip-start').value,end:$('#trip-end').value,currency:$('#trip-currency').value}); save(); state.selectedSpace=id; $('#trip-dialog').close();render()};
 function requestDelete(kind, id) {

@@ -86,8 +86,10 @@ html,body,.app-shell { touch-action:pan-y; }
 @keyframes card-enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
 .sheet[open]:not(#settings-dialog):not(#delete-dialog):not(#month-dialog) { animation:sheet-enter 280ms cubic-bezier(.2,.8,.2,1); }
 #settings-dialog[open],#delete-dialog[open],#month-dialog[open] { animation:pop-enter 220ms cubic-bezier(.2,.8,.2,1); }
-.sheet-handle { touch-action:none; cursor:grab; }
+.sheet-handle { cursor:grab; }
 .sheet-handle:active { cursor:grabbing; }
+.sheet form { touch-action:none; }
+.subscription-list { touch-action:pan-y; }
 .sheet.is-dragging { animation:none !important; transition:none; }
 .sheet.is-closing { animation:none !important; transition:transform 220ms cubic-bezier(.4,0,1,1); }
 .sheet.is-settling { animation:none !important; transition:transform 220ms cubic-bezier(.2,.8,.2,1); }
@@ -98,4 +100,10 @@ html,body,.app-shell { touch-action:pan-y; }
 .expense-item:nth-child(2),.space-card:nth-child(2) { animation-delay:35ms; }
 .expense-item:nth-child(3),.space-card:nth-child(3) { animation-delay:70ms; }
 .expense-item:nth-child(4),.space-card:nth-child(4) { animation-delay:105ms; }
+@keyframes month-enter-next { from { opacity:.45; transform:translateX(14px); } to { opacity:1; transform:translateX(0); } }
+@keyframes month-enter-previous { from { opacity:.45; transform:translateX(-14px); } to { opacity:1; transform:translateX(0); } }
+@keyframes month-enter-jump { from { opacity:.5; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+.app-shell.month-transition-next .summary-card,.app-shell.month-transition-next .section-head,.app-shell.month-transition-next .spaces,.app-shell.month-transition-next .expense-list { animation:month-enter-next 280ms cubic-bezier(.2,.8,.2,1) both; }
+.app-shell.month-transition-previous .summary-card,.app-shell.month-transition-previous .section-head,.app-shell.month-transition-previous .spaces,.app-shell.month-transition-previous .expense-list { animation:month-enter-previous 280ms cubic-bezier(.2,.8,.2,1) both; }
+.app-shell.month-transition-jump .summary-card,.app-shell.month-transition-jump .section-head,.app-shell.month-transition-jump .spaces,.app-shell.month-transition-jump .expense-list { animation:month-enter-jump 240ms cubic-bezier(.2,.8,.2,1) both; }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; } }
