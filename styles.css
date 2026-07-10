@@ -60,6 +60,7 @@ html,body,.app-shell { touch-action:pan-y; }
 .sheet[open] form { height:100%; max-height:none; padding-bottom:calc(25px + env(safe-area-inset-bottom)); }
 .sheet input,.sheet select { scroll-margin-block:32px; }
 .sheet input[type="date"] { width:100%; max-width:100%; min-width:0; -webkit-appearance:none; appearance:none; }
+.date-button { display:block; width:100%; max-width:100%; min-width:0; min-height:46px; margin-top:6px; padding:11px 12px; border:1px solid #dfe3eb; border-radius:11px; background:var(--surface); color:var(--ink); text-align:left; font-size:16px; outline-color:var(--blue); }
 .confirmation-copy { color:var(--muted); font-size:14px; line-height:1.5; margin:0 0 22px; }
 .confirmation-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:auto; }
 .secondary-button,.danger-button { min-height:48px; border-radius:12px; font-weight:800; font-size:14px; }

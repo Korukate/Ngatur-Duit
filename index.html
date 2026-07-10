@@ -7,9 +7,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Ngatur Duit" />
-    <link rel="manifest" href="manifest.webmanifest?v=21" />
+    <link rel="manifest" href="manifest.webmanifest?v=23" />
     <link rel="apple-touch-icon" href="icon.png?v=2" />
-    <link rel="stylesheet" href="styles.css?v=21" />
+    <link rel="stylesheet" href="styles.css?v=23" />
     <title>Ngatur Duit</title>
   </head>
   <body>
@@ -56,7 +56,7 @@
         <div class="sheet-heading"><div><p class="eyebrow">NEW ENTRY</p><h2>Add expense</h2></div><button class="close" type="button" data-close>×</button></div>
         <label>Description<input id="expense-description" required maxlength="60" placeholder="Lunch, metro, coffee…" /></label>
         <div class="field-row"><label>Amount<input id="expense-amount" required type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0" /></label><label>Currency<select id="expense-currency"></select></label></div>
-        <div class="field-row"><label>Date<input id="expense-date" required type="date" /></label><label>Space<select id="expense-space"></select></label></div>
+        <div class="field-row"><label>Date<button class="date-button" id="expense-date-button" type="button"></button><input id="expense-date" type="date" hidden /></label><label>Space<select id="expense-space"></select></label></div>
         <label>Category<select id="expense-category"><option>Food & drink</option><option>Transport</option><option>Shopping</option><option>Stay</option><option>Fun</option><option>Other</option></select></label>
         <button class="primary-button" type="submit">Save expense</button>
       </form>
@@ -67,7 +67,7 @@
         <div class="sheet-handle"></div>
         <div class="sheet-heading"><div><p class="eyebrow">TRAVEL SPACE</p><h2>Plan a trip</h2></div><button class="close" type="button" data-close>×</button></div>
         <label>Trip name<input id="trip-name" required maxlength="40" placeholder="e.g. Hong Kong" /></label>
-        <div class="field-row"><label>Start date<input id="trip-start" required type="date" /></label><label>End date<input id="trip-end" required type="date" /></label></div>
+        <div class="field-row"><label>Start date<button class="date-button" id="trip-start-button" type="button"></button><input id="trip-start" type="date" hidden /></label><label>End date<button class="date-button" id="trip-end-button" type="button"></button><input id="trip-end" type="date" hidden /></label></div>
         <label>Spending currency<select id="trip-currency"></select></label>
         <button class="primary-button" type="submit">Create trip space</button>
       </form>
@@ -103,6 +103,16 @@
       </form>
     </dialog>
 
+    <dialog id="date-dialog" class="sheet">
+      <form id="date-form" method="dialog">
+        <div class="sheet-handle"></div>
+        <div class="sheet-heading"><div><p class="eyebrow">CHOOSE DATE</p><h2>Select date</h2></div><button class="close" type="button" data-close>×</button></div>
+        <div class="field-row"><label>Month<select id="chosen-date-month"></select></label><label>Day<select id="chosen-date-day"></select></label></div>
+        <label>Year<select id="chosen-date-year"></select></label>
+        <button class="primary-button" type="submit">Use this date</button>
+      </form>
+    </dialog>
+
     <dialog id="subscriptions-dialog" class="sheet">
       <form id="subscription-form" method="dialog">
         <div class="sheet-handle"></div>
@@ -118,6 +128,6 @@
     </dialog>
 
     <template id="empty-state"><div class="empty-state"><span>✦</span><h3>No expenses yet</h3><p>Tap the + button to add one.</p></div></template>
-    <script src="app.js?v=21"></script>
+    <script src="app.js?v=23"></script>
   </body>
 </html>
