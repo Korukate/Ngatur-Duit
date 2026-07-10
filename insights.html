@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#1d4ed8" />
     <link rel="stylesheet" href="styles.css" />
     <title>Insights · Ngatur Duit</title>
@@ -18,7 +18,7 @@
       </header>
       <section class="month-nav" aria-label="Month selection">
         <button class="nav-arrow" id="previous-month" aria-label="Previous month">‹</button>
-        <label class="month-label"><span id="month-title"></span><small>Choose a month</small><input id="month-picker" type="month" aria-label="Choose month" /></label>
+        <button class="month-label" id="month-picker-button" type="button"><span id="month-title"></span><small>Choose a month</small></button>
         <button class="nav-arrow" id="next-month" aria-label="Next month">›</button>
       </section>
       <section class="insight-total">
@@ -34,6 +34,14 @@
       <section class="section-head"><div><h2>By space</h2><p>Everyday and travel</p></div></section>
       <div id="space-breakdown" class="breakdown-list"></div>
     </main>
+    <dialog id="month-dialog" class="sheet">
+      <form id="month-form" method="dialog">
+        <div class="sheet-handle"></div>
+        <div class="sheet-heading"><div><p class="eyebrow">TIME PERIOD</p><h2>Choose month</h2></div><button class="close" type="button" data-close>×</button></div>
+        <div class="field-row"><label>Month<select id="chosen-month"></select></label><label>Year<select id="chosen-year"></select></label></div>
+        <button class="primary-button" type="submit">Show this month</button>
+      </form>
+    </dialog>
     <script src="insights.js"></script>
   </body>
 </html>

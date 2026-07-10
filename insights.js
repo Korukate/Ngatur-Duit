@@ -23,7 +23,7 @@ function drawChart(items, total) {
 }
 
 function render() {
-  $('#month-title').textContent = titleFor(state.month); $('#month-picker').value = state.month;
+  $('#month-title').textContent = titleFor(state.month);
   $('#chart-subtitle').textContent = `Converted to ${state.baseCurrency}`;
   const entries = state.expenses.filter(expense => expense.date?.startsWith(state.month));
   const total = entries.reduce((sum, expense) => sum + convert(expense), 0);
@@ -37,5 +37,8 @@ function render() {
   $('#space-breakdown').innerHTML = spaces.size ? [...spaces].sort((a,b)=>b[1]-a[1]).map(([name, value]) => `<article class="breakdown-row"><div><strong>${name}</strong><span>${total ? Math.round(value / total * 100) : 0}% of total</span></div><b>${money(value)}</b></article>`).join('') : '<p class="empty-insight">No spending in this month yet.</p>';
 }
 function shiftMonth(delta) { const date = new Date(state.month + '-01'); date.setMonth(date.getMonth() + delta); state.month = date.toISOString().slice(0, 7); render(); }
-$('#previous-month').onclick = () => shiftMonth(-1); $('#next-month').onclick = () => shiftMonth(1); $('#month-picker').onchange = event => { state.month = event.target.value; render(); };
+const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function openMonthDialog() { const [year, month] = state.month.split('-').map(Number); $('#chosen-month').innerHTML = MONTH_NAMES.map((name, index) => `<option value="${String(index + 1).padStart(2, '0')}" ${index + 1 === month ? 'selected' : ''}>${name}</option>`).join(''); $('#chosen-year').innerHTML = Array.from({length: 11}, (_, index) => year - 5 + index).map(value => `<option value="${value}" ${value === year ? 'selected' : ''}>${value}</option>`).join(''); $('#month-dialog').showModal(); }
+document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog')?.close()));
+$('#month-picker-button').onclick = openMonthDialog; $('#month-form').onsubmit = event => { event.preventDefault(); state.month = `${$('#chosen-year').value}-${$('#chosen-month').value}`; $('#month-dialog').close(); render(); }; $('#previous-month').onclick = () => shiftMonth(-1); $('#next-month').onclick = () => shiftMonth(1);
 window.addEventListener('resize', render); render();

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#1d4ed8" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -82,6 +82,15 @@
         <label>App theme<select id="app-theme"><option value="ocean">Ocean blue</option><option value="forest">Forest</option><option value="plum">Plum</option><option value="midnight">Midnight</option></select></label>
         <p class="settings-help">Choose the colours used throughout the app.</p>
         <button class="primary-button" type="submit">Save settings</button>
+      </form>
+    </dialog>
+
+    <dialog id="month-dialog" class="sheet">
+      <form id="month-form" method="dialog">
+        <div class="sheet-handle"></div>
+        <div class="sheet-heading"><div><p class="eyebrow">TIME PERIOD</p><h2>Choose month</h2></div><button class="close" type="button" data-close>×</button></div>
+        <div class="field-row"><label>Month<select id="chosen-month"></select></label><label>Year<select id="chosen-year"></select></label></div>
+        <button class="primary-button" type="submit">Show this month</button>
       </form>
     </dialog>
 
