@@ -10,7 +10,6 @@ ICONS.Subscriptions = '↻';
 let state = { month: new Date().toISOString().slice(0,7), selectedSpace: 'home', baseCurrency: localStorage.getItem('nd-base-currency') || 'TWD', theme: localStorage.getItem('nd-theme') || 'ocean', expenses: store.get('nd-expenses', []), trips: store.get('nd-trips', []), subscriptions: store.get('nd-subscriptions', []), rates: {...FALLBACK_RATES, ...store.get('nd-rates', {})}, rateTime: localStorage.getItem('nd-rate-time') || '' };
 const $ = s => document.querySelector(s); const monthTitle = m => new Intl.DateTimeFormat('en',{month:'long',year:'numeric'}).format(new Date(m+'-02'));
 let pendingDeleteId = null;
-let activeDateInputId = null;
 // Close buttons are bound directly so a dialog can always be dismissed, even if
 // a parent click handler or a form event changes later.
 document.querySelectorAll('[data-close]').forEach(button => {
@@ -83,38 +82,15 @@ function render() {
 }
 function escapeHtml(v){return v.replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
 function currencyOptions(value='TWD'){return CURRENCIES.map(c=>`<option value="${c}" ${c===value?'selected':''}>${c} · ${SYMBOLS[c]}</option>`).join('')}
-function openExpense(){ const spaces=currentSpaces(); $('#expense-currency').innerHTML=currencyOptions(); $('#expense-space').innerHTML=spaces.map(s=>`<option value="${s.id}">${s.name}</option>`).join(''); const active=spaces.find(s=>s.id===state.selectedSpace)||spaces[0]; $('#expense-space').value=active.id; $('#expense-currency').value=active.currency; $('#expense-date').value=state.month+'-'+String(Math.min(new Date().getDate(),new Date(state.month.slice(0,4),Number(state.month.slice(5)),0).getDate())).padStart(2,'0'); syncDateButton('expense-date'); $('#expense-description').value=''; $('#expense-amount').value=''; $('#expense-dialog').showModal(); setTimeout(()=>$('#expense-description').focus(),100); }
+function openExpense(){ const spaces=currentSpaces(); $('#expense-currency').innerHTML=currencyOptions(); $('#expense-space').innerHTML=spaces.map(s=>`<option value="${s.id}">${s.name}</option>`).join(''); const active=spaces.find(s=>s.id===state.selectedSpace)||spaces[0]; $('#expense-space').value=active.id; $('#expense-currency').value=active.currency; $('#expense-date').value=state.month+'-'+String(Math.min(new Date().getDate(),new Date(state.month.slice(0,4),Number(state.month.slice(5)),0).getDate())).padStart(2,'0'); $('#expense-description').value=''; $('#expense-amount').value=''; $('#expense-dialog').showModal(); setTimeout(()=>$('#expense-description').focus(),100); }
 async function refreshRates(){ $('#rate-status').textContent='Refreshing rates…'; try { const res=await fetch('https://api.frankfurter.dev/v1/latest?base=TWD'); if(!res.ok) throw Error(); const data=await res.json(); state.rates={TWD:1,...data.rates}; state.rateTime=new Date().toISOString(); store.set('nd-rates',state.rates); localStorage.setItem('nd-rate-time',state.rateTime); $('#rate-status').textContent='Live rates updated'; render(); } catch { $('#rate-status').textContent=state.rateTime?'Using saved rates':'Rates unavailable'; } }
-$('#add-expense').onclick=openExpense; $('#new-trip').onclick=()=>{ const first=state.month+'-01'; $('#trip-name').value=''; $('#trip-start').value=first; $('#trip-end').value=first; syncDateButton('trip-start'); syncDateButton('trip-end'); $('#trip-currency').innerHTML=currencyOptions('HKD'); $('#trip-dialog').showModal(); };
+$('#add-expense').onclick=openExpense; $('#new-trip').onclick=()=>{ const first=state.month+'-01'; $('#trip-name').value=''; $('#trip-start').value=first; $('#trip-end').value=first; $('#trip-currency').innerHTML=currencyOptions('HKD'); $('#trip-dialog').showModal(); };
 $('#open-settings').onclick=()=>{ $('#base-currency').innerHTML=currencyOptions(state.baseCurrency); $('#app-theme').value=state.theme; $('#settings-dialog').showModal(); };
 $('#settings-form').onsubmit=event=>{ event.preventDefault(); state.baseCurrency=$('#base-currency').value; state.theme=$('#app-theme').value; localStorage.setItem('nd-base-currency',state.baseCurrency); localStorage.setItem('nd-theme',state.theme); applyTheme(state.theme); $('#settings-dialog').close(); render(); };
 function renderSubscriptions() { $('#subscription-list').innerHTML = state.subscriptions.length ? state.subscriptions.map(subscription => `<div class="subscription-item"><div><strong>${escapeHtml(subscription.name)}</strong><small>${money(subscription.amount, subscription.currency)} · day ${subscription.billingDay}</small></div><button type="button" class="delete-subscription" data-remove-subscription="${subscription.id}" aria-label="Remove ${escapeHtml(subscription.name)}">Remove</button></div>`).join('') : '<p class="empty-insight">No subscriptions yet.</p>'; }
 $('#manage-subscriptions').onclick=()=>{ renderSubscriptions(); $('#subscription-name').value=''; $('#subscription-amount').value=''; $('#subscription-currency').innerHTML=currencyOptions(state.baseCurrency); $('#subscription-day').value=new Date().getDate(); $('#subscription-start').value=state.month+'-01'; $('#subscriptions-dialog').showModal(); };
 $('#subscription-form').onsubmit=event=>{ event.preventDefault(); const start=$('#subscription-start').value; state.subscriptions.push({ id:crypto.randomUUID(), name:$('#subscription-name').value.trim(), amount:Number($('#subscription-amount').value), currency:$('#subscription-currency').value, billingDay:Math.min(31, Math.max(1, Number($('#subscription-day').value))), startDate:start, category:$('#subscription-category').value }); save(); ensureSubscriptionsForMonth(state.month); renderSubscriptions(); render(); $('#subscription-name').value=''; $('#subscription-amount').value=''; };
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-function formatDate(value) { return value ? new Date(`${value}T12:00`).toLocaleDateString('en', { month:'short', day:'numeric', year:'numeric' }) : 'Select date'; }
-function syncDateButton(inputId) { $(`#${inputId}-button`).textContent = formatDate($(`#${inputId}`).value); }
-function syncDateDays() {
-  const year = Number($('#chosen-date-year').value);
-  const month = Number($('#chosen-date-month').value);
-  const current = Number($('#chosen-date-day').value) || 1;
-  const days = new Date(year, month, 0).getDate();
-  $('#chosen-date-day').innerHTML = Array.from({length:days}, (_, index) => `<option value="${String(index + 1).padStart(2,'0')}">${index + 1}</option>`).join('');
-  $('#chosen-date-day').value = String(Math.min(current, days)).padStart(2,'0');
-}
-function openDateDialog(inputId) {
-  activeDateInputId = inputId;
-  const fallback = state.month + '-01';
-  const [year, month, day] = ($(`#${inputId}`).value || fallback).split('-').map(Number);
-  $('#chosen-date-month').innerHTML = MONTH_NAMES.map((name, index) => `<option value="${index + 1}" ${index + 1 === month ? 'selected' : ''}>${name}</option>`).join('');
-  $('#chosen-date-year').innerHTML = Array.from({length:11}, (_, index) => year - 5 + index).map(value => `<option value="${value}" ${value === year ? 'selected' : ''}>${value}</option>`).join('');
-  $('#chosen-date-day').innerHTML = `<option value="${String(day).padStart(2,'0')}">${day}</option>`;
-  syncDateDays();
-  $('#date-dialog').showModal();
-}
-$('#chosen-date-month').onchange = syncDateDays; $('#chosen-date-year').onchange = syncDateDays;
-$('#date-form').onsubmit = event => { event.preventDefault(); if (!activeDateInputId) return; const value = `${$('#chosen-date-year').value}-${String($('#chosen-date-month').value).padStart(2,'0')}-${$('#chosen-date-day').value}`; $(`#${activeDateInputId}`).value = value; syncDateButton(activeDateInputId); activeDateInputId = null; $('#date-dialog').close(); };
-['expense-date', 'trip-start', 'trip-end'].forEach(inputId => { $(`#${inputId}-button`).onclick = () => openDateDialog(inputId); });
 function openMonthDialog() {
   const [year, month] = state.month.split('-').map(Number);
   $('#chosen-month').innerHTML = MONTH_NAMES.map((name, index) => `<option value="${String(index + 1).padStart(2, '0')}" ${index + 1 === month ? 'selected' : ''}>${name}</option>`).join('');

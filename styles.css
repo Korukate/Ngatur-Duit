@@ -73,5 +73,5 @@ html,body,.app-shell { touch-action:pan-y; }
 }
 
 /* Lightweight actions belong in a centred dialog, not a full-height sheet. */
-#settings-dialog[open],#delete-dialog[open] { inset:50% auto auto 50%; transform:translate(-50%,-50%); width:calc(100% - 40px); max-width:360px; height:auto; min-height:0; max-height:80dvh; margin:0; border-radius:22px; overflow:auto; }
-#settings-dialog[open] form,#delete-dialog[open] form { height:auto; max-height:none; padding:18px 20px calc(20px + env(safe-area-inset-bottom)); }
+#settings-dialog[open],#delete-dialog[open],#month-dialog[open] { inset:50% auto auto 50%; transform:translate(-50%,-50%); width:calc(100% - 40px); max-width:360px; height:auto; min-height:0; max-height:80dvh; margin:0; border-radius:22px; overflow:auto; }
+#settings-dialog[open] form,#delete-dialog[open] form,#month-dialog[open] form { height:auto; max-height:none; padding:18px 20px calc(20px + env(safe-area-inset-bottom)); }
