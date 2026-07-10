@@ -94,6 +94,15 @@
       </form>
     </dialog>
 
+    <dialog id="delete-dialog" class="sheet confirmation-sheet">
+      <form method="dialog">
+        <div class="sheet-handle"></div>
+        <div class="sheet-heading"><div><p class="eyebrow">REMOVE EXPENSE</p><h2>Delete this expense?</h2></div><button class="close" type="button" data-close>×</button></div>
+        <p class="confirmation-copy">This entry will be removed from this device. This action cannot be undone.</p>
+        <div class="confirmation-actions"><button class="secondary-button" type="button" data-close>Keep expense</button><button class="danger-button" id="confirm-delete" type="button">Delete</button></div>
+      </form>
+    </dialog>
+
     <dialog id="subscriptions-dialog" class="sheet">
       <form id="subscription-form" method="dialog">
         <div class="sheet-handle"></div>

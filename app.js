@@ -9,10 +9,20 @@ SYMBOLS.IDR = 'Rp';
 ICONS.Subscriptions = '↻';
 let state = { month: new Date().toISOString().slice(0,7), selectedSpace: 'home', baseCurrency: localStorage.getItem('nd-base-currency') || 'TWD', theme: localStorage.getItem('nd-theme') || 'ocean', expenses: store.get('nd-expenses', []), trips: store.get('nd-trips', []), subscriptions: store.get('nd-subscriptions', []), rates: {...FALLBACK_RATES, ...store.get('nd-rates', {})}, rateTime: localStorage.getItem('nd-rate-time') || '' };
 const $ = s => document.querySelector(s); const monthTitle = m => new Intl.DateTimeFormat('en',{month:'long',year:'numeric'}).format(new Date(m+'-02'));
+let pendingDeleteId = null;
 // Close buttons are bound directly so a dialog can always be dismissed, even if
 // a parent click handler or a form event changes later.
 document.querySelectorAll('[data-close]').forEach(button => {
   button.addEventListener('click', () => button.closest('dialog')?.close());
+});
+// iOS can ignore the viewport zoom hint for accessibility. These listeners
+// prevent pinch gestures inside the installed app while preserving vertical scroll.
+['gesturestart', 'gesturechange', 'gestureend'].forEach(type => document.addEventListener(type, event => event.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', event => { if (event.touches.length > 1) event.preventDefault(); }, { passive: false });
+document.addEventListener('focusin', event => {
+  const field = event.target;
+  if (!field.matches('input, select, textarea') || !field.closest('.sheet')) return;
+  setTimeout(() => field.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250);
 });
 document.addEventListener('click', event => {
   const removeButton = event.target.closest('[data-remove-subscription]');
@@ -92,7 +102,9 @@ $('#month-form').onsubmit=event=>{ event.preventDefault(); state.month=`${$('#ch
 $('#month-picker').onchange=e=>{state.month=e.target.value; state.selectedSpace='home';render()}; $('#previous-month').onclick=()=>{let d=new Date(state.month+'-01');d.setMonth(d.getMonth()-1);state.month=d.toISOString().slice(0,7);state.selectedSpace='home';render()}; $('#next-month').onclick=()=>{let d=new Date(state.month+'-01');d.setMonth(d.getMonth()+1);state.month=d.toISOString().slice(0,7);state.selectedSpace='home';render()};
 $('#expense-form').onsubmit=e=>{e.preventDefault(); const f=e.target; state.expenses.push({id:crypto.randomUUID(),description:$('#expense-description').value.trim(),amount:Number($('#expense-amount').value),currency:$('#expense-currency').value,date:$('#expense-date').value,space:$('#expense-space').value,category:$('#expense-category').value,rateSnapshot:{...state.rates},rateDate:state.rateTime ? state.rateTime.slice(0,10) : new Date().toISOString().slice(0,10)});save(); $('#expense-dialog').close();render()};
 $('#trip-form').onsubmit=e=>{e.preventDefault(); if($('#trip-end').value < $('#trip-start').value) return alert('Your end date must be after your start date.'); const id=crypto.randomUUID(); state.trips.push({id,name:$('#trip-name').value.trim(),start:$('#trip-start').value,end:$('#trip-end').value,currency:$('#trip-currency').value}); save(); state.selectedSpace=id; $('#trip-dialog').close();render()};
-document.addEventListener('click',e=>{ if(e.target.dataset.close)e.target.closest('dialog').close(); if(e.target.dataset.space){state.selectedSpace=e.target.dataset.space;render()} if(e.target.dataset.delete && confirm('Delete this expense?')){state.expenses=state.expenses.filter(x=>x.id!==e.target.dataset.delete);save();render()} }); $('#refresh-rates').onclick=refreshRates;
+function requestDelete(expenseId) { pendingDeleteId = expenseId; $('#delete-dialog').showModal(); }
+$('#confirm-delete').onclick=()=>{ if (!pendingDeleteId) return; state.expenses=state.expenses.filter(expense=>expense.id!==pendingDeleteId); pendingDeleteId=null; save(); $('#delete-dialog').close(); render(); };
+document.addEventListener('click',e=>{ if(e.target.dataset.close)e.target.closest('dialog').close(); if(e.target.dataset.space){state.selectedSpace=e.target.dataset.space;render()} if(e.target.dataset.delete){requestDelete(e.target.dataset.delete)} }); $('#refresh-rates').onclick=refreshRates;
 render();
 $('#rate-status').textContent = state.rateTime ? 'Using saved rates' : 'Offline rates ready';
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
