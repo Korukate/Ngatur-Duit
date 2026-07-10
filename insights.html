@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1d4ed8" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>Insights · Ngatur Duit</title>
+  </head>
+  <body>
+    <main class="app-shell insights-page">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">PERSONAL FINANCE</p>
+          <h1>Expense insights</h1>
+        </div>
+        <a class="icon-button insights-link" href="index.html" aria-label="Back to expenses" title="Back to expenses">‹</a>
+      </header>
+      <section class="month-nav" aria-label="Month selection">
+        <button class="nav-arrow" id="previous-month" aria-label="Previous month">‹</button>
+        <label class="month-label"><span id="month-title"></span><small>Choose a month</small><input id="month-picker" type="month" aria-label="Choose month" /></label>
+        <button class="nav-arrow" id="next-month" aria-label="Next month">›</button>
+      </section>
+      <section class="insight-total">
+        <span>Total spent</span>
+        <strong id="monthly-total">NT$0</strong>
+        <small id="entry-summary">0 entries</small>
+      </section>
+      <section class="chart-card">
+        <div class="section-head chart-heading"><div><h2>Spending by category</h2><p id="chart-subtitle">Converted to base currency</p></div></div>
+        <div class="chart-wrap"><canvas id="expense-chart" width="300" height="300" aria-label="Expense category pie chart"></canvas><div class="chart-center"><strong id="chart-percent">0%</strong><span>largest</span></div></div>
+        <div id="chart-legend" class="chart-legend"></div>
+      </section>
+      <section class="section-head"><div><h2>By space</h2><p>Everyday and travel</p></div></section>
+      <div id="space-breakdown" class="breakdown-list"></div>
+    </main>
+    <script src="insights.js"></script>
+  </body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1d4ed8" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Ngatur Duit" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>Ngatur Duit</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">PERSONAL FINANCE</p>
+          <h1>Ngatur Duit</h1>
+        </div>
+        <div class="header-actions"><button class="icon-button settings-button" id="open-settings" aria-label="App settings" title="App settings">⚙</button><a class="icon-button insights-link" href="insights.html" aria-label="View expense insights" title="Expense insights">◔</a><button class="icon-button" id="refresh-rates" aria-label="Refresh exchange rates" title="Refresh exchange rates">↻</button></div>
+      </header>
+
+      <section class="month-nav" aria-label="Month selection">
+        <button class="nav-arrow" id="previous-month" aria-label="Previous month">‹</button>
+        <button class="month-label" id="month-picker-button"><span id="month-title"></span><small>Tap to choose month</small></button>
+        <button class="nav-arrow" id="next-month" aria-label="Next month">›</button>
+        <input id="month-picker" type="month" aria-label="Choose month" />
+      </section>
+
+      <section class="summary-card">
+        <div class="summary-top"><span>This month</span><span id="rate-status">Rates loading…</span></div>
+        <strong id="monthly-total">NT$0</strong>
+        <p id="summary-detail">Add your first expense to get started.</p>
+        <a class="rate-source" href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates by ExchangeRate-API</a>
+      </section>
+
+      <section class="section-head">
+        <div><h2>Spaces</h2><p>Home and travel folders</p></div>
+        <div class="space-actions"><button class="text-button" id="manage-subscriptions">Subscriptions</button><button class="text-button" id="new-trip">+ New trip</button></div>
+      </section>
+      <div id="spaces" class="spaces" aria-live="polite"></div>
+
+      <section class="section-head expenses-head">
+        <div><h2>Recent expenses</h2><p id="expense-count">0 entries</p></div>
+      </section>
+      <div id="expense-list" class="expense-list"></div>
+    </main>
+
+    <button id="add-expense" class="fab" aria-label="Add expense">+</button>
+
+    <dialog id="expense-dialog" class="sheet">
+      <form id="expense-form" method="dialog">
+        <div class="sheet-handle"></div>
+        <div class="sheet-heading"><div><p class="eyebrow">NEW ENTRY</p><h2>Add expense</h2></div><button class="close" type="button" data-close>×</button></div>
+        <label>Description<input id="expense-description" required maxlength="60" placeholder="Lunch, metro, coffee…" /></label>
+        <div class="field-row"><label>Amount<input id="expense-amount" required type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0" /></label><label>Currency<select id="expense-currency"></select></label></div>
+        <div class="field-row"><label>Date<input id="expense-date" required type="date" /></label><label>Space<select id="expense-space"></select></label></div>
+        <label>Category<select id="expense-category"><option>Food & drink</option><option>Transport</option><option>Shopping</option><option>Stay</option><option>Fun</option><option>Other</option></select></label>
+        <button class="primary-button" type="submit">Save expense</button>
+      </form>
+    </dialog>
+
+    <dialog id="trip-dialog" class="sheet">
+      <form id="trip-form" method="dialog">
+        <div class="sheet-handle"></div>
+        <div class="sheet-heading"><div><p class="eyebrow">TRAVEL SPACE</p><h2>Plan a trip</h2></div><button class="close" type="button" data-close>×</button></div>
+        <label>Trip name<input id="trip-name" required maxlength="40" placeholder="e.g. Hong Kong" /></label>
+        <div class="field-row"><label>Start date<input id="trip-start" required type="date" /></label><label>End date<input id="trip-end" required type="date" /></label></div>
+        <label>Spending currency<select id="trip-currency"></select></label>
+        <button class="primary-button" type="submit">Create trip space</button>
+      </form>
+    </dialog>
+
+    <dialog id="settings-dialog" class="sheet">
+      <form id="settings-form" method="dialog">
+        <div class="sheet-handle"></div>
+        <div class="sheet-heading"><div><p class="eyebrow">PREFERENCES</p><h2>Settings</h2></div><button class="close" type="button" data-close>×</button></div>
+        <label>Base currency<select id="base-currency"></select></label>
+        <p class="settings-help">Monthly totals and insights will be shown in this currency. Your original expense entries will not change.</p>
+        <label>App theme<select id="app-theme"><option value="ocean">Ocean blue</option><option value="forest">Forest</option><option value="plum">Plum</option><option value="midnight">Midnight</option></select></label>
+        <p class="settings-help">Choose the colours used throughout the app.</p>
+        <button class="primary-button" type="submit">Save settings</button>
+      </form>
+    </dialog>
+
+    <dialog id="subscriptions-dialog" class="sheet">
+      <form id="subscription-form" method="dialog">
+        <div class="sheet-handle"></div>
+        <div class="sheet-heading"><div><p class="eyebrow">RECURRING EXPENSES</p><h2>Subscriptions</h2></div><button class="close" type="button" data-close>×</button></div>
+        <div id="subscription-list" class="subscription-list"></div>
+        <h3 class="form-subhead">Add subscription</h3>
+        <label>Name<input id="subscription-name" required maxlength="60" placeholder="Netflix, iCloud, gym…" /></label>
+        <div class="field-row"><label>Monthly amount<input id="subscription-amount" required type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0" /></label><label>Currency<select id="subscription-currency"></select></label></div>
+        <div class="field-row"><label>Billing day<input id="subscription-day" required type="number" min="1" max="31" inputmode="numeric" /></label><label>Starts<input id="subscription-start" required type="date" /></label></div>
+        <label>Category<select id="subscription-category"><option>Subscriptions</option><option>Fun</option><option>Stay</option><option>Other</option></select></label>
+        <button class="primary-button" type="submit">Add subscription</button>
+      </form>
+    </dialog>
+
+    <template id="empty-state"><div class="empty-state"><span>✦</span><h3>No expenses yet</h3><p>Tap the + button to add one.</p></div></template>
+    <script src="app.js"></script>
+  </body>
+</html>
