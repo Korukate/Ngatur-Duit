@@ -40,3 +40,12 @@ input,select { min-width:0 }
   .summary-card { padding:18px }
   .summary-card strong { font-size:32px }
 }
+
+/* Prevent the document itself from ever becoming wider than the phone viewport. */
+html { width:100%; max-width:100%; overflow-x:hidden; }
+body { width:100%; max-width:100%; overflow-x:hidden; position:relative; }
+.app-shell { max-width:430px; overflow-x:hidden; }
+.topbar,.month-nav,.section-head,.summary-card,.expense-list { width:100%; max-width:100%; min-width:0; }
+.topbar > *,.month-nav > *,.section-head > * { min-width:0; }
+.spaces { width:100%; max-width:100%; overscroll-behavior-x:contain; touch-action:pan-x; }
+.space-actions { min-width:0; }
