@@ -15,6 +15,47 @@ let pendingDelete = null;
 document.querySelectorAll('[data-close]').forEach(button => {
   button.addEventListener('click', () => button.closest('dialog')?.close());
 });
+function enableSheetSwipeDismiss(selector) {
+  const sheet = $(selector);
+  const handle = sheet?.querySelector('.sheet-handle');
+  if (!sheet || !handle) return;
+  let startY = 0;
+  let distance = 0;
+  let dragging = false;
+  const reset = () => {
+    sheet.classList.remove('is-dragging', 'is-settling', 'is-closing');
+    sheet.style.removeProperty('transform');
+  };
+  handle.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    dragging = true; distance = 0; startY = event.clientY;
+    sheet.classList.add('is-dragging');
+    handle.setPointerCapture?.(event.pointerId);
+  });
+  handle.addEventListener('pointermove', event => {
+    if (!dragging) return;
+    distance = Math.max(0, event.clientY - startY);
+    sheet.style.transform = `translateY(${distance}px)`;
+  });
+  const finishDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    if (distance > 110) {
+      sheet.classList.remove('is-dragging');
+      sheet.classList.add('is-closing');
+      sheet.style.transform = 'translateY(100%)';
+      setTimeout(() => { sheet.close(); reset(); }, 220);
+      return;
+    }
+    sheet.classList.remove('is-dragging');
+    sheet.classList.add('is-settling');
+    sheet.style.transform = 'translateY(0)';
+    setTimeout(reset, 220);
+  };
+  handle.addEventListener('pointerup', finishDrag);
+  handle.addEventListener('pointercancel', finishDrag);
+}
+['#expense-dialog', '#trip-dialog', '#subscriptions-dialog'].forEach(enableSheetSwipeDismiss);
 // iOS can ignore the viewport zoom hint for accessibility. These listeners
 // prevent pinch gestures inside the installed app while preserving vertical scroll.
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(type => document.addEventListener(type, event => event.preventDefault(), { passive: false }));
