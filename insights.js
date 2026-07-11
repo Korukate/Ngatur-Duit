@@ -1,5 +1,5 @@
-const FALLBACK_RATES = { TWD: 1, HKD: 0.245, JPY: 4.65, USD: 0.0338, EUR: 0.0312, KRW: 46.1, GBP: 0.0265, CNY: 0.243, THB: 1.09, SGD: 0.0438, IDR: 550 };
-const SYMBOLS = { TWD: 'NT$', HKD: 'HK$', JPY: 'JPY ', USD: 'US$', EUR: 'EUR ', KRW: 'KRW ', GBP: 'GBP ', CNY: 'CNY ', THB: 'THB ', SGD: 'S$', IDR: 'Rp' };
+const FALLBACK_RATES = { TWD: 1, HKD: 0.245, JPY: 4.65, USD: 0.0338, EUR: 0.0312, KRW: 46.1, GBP: 0.0265, CNY: 0.243, THB: 1.09, SGD: 0.0438, IDR: 550, MYR: 0.132, CZK: 0.71, DKK: 0.233, CHF: 0.029 };
+const SYMBOLS = { TWD: 'NT$', HKD: 'HK$', JPY: 'JPY ', USD: 'US$', EUR: 'EUR ', KRW: 'KRW ', GBP: 'GBP ', CNY: 'CNY ', THB: 'THB ', SGD: 'S$', IDR: 'Rp', MYR: 'RM', CZK: 'Kč', DKK: 'kr', CHF: 'CHF' };
 const COLORS = ['#2563eb', '#f97316', '#8b5cf6', '#059669', '#e11d48', '#0891b2'];
 const $ = selector => document.querySelector(selector);
 const stored = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); } catch { return fallback; } };

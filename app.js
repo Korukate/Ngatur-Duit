@@ -1,8 +1,8 @@
-const CURRENCIES = ['TWD', 'HKD', 'JPY', 'USD', 'EUR', 'KRW', 'GBP', 'CNY', 'THB', 'SGD', 'IDR'];
+const CURRENCIES = ['TWD', 'HKD', 'JPY', 'USD', 'EUR', 'KRW', 'GBP', 'CNY', 'THB', 'SGD', 'IDR', 'MYR', 'CZK', 'DKK', 'CHF'];
 // Rates express how much of each currency equals NT$1. They keep totals useful
 // when the phone is offline; a live refresh replaces them as soon as possible.
-const FALLBACK_RATES = { TWD: 1, HKD: 0.245, JPY: 4.65, USD: 0.0338, EUR: 0.0312, KRW: 46.1, GBP: 0.0265, CNY: 0.243, THB: 1.09, SGD: 0.0438, IDR: 550 };
-const SYMBOLS = { TWD:'NT$', HKD:'HK$', JPY:'¥', USD:'US$', EUR:'€', KRW:'₩', GBP:'£', CNY:'CN¥', THB:'฿', SGD:'S$' };
+const FALLBACK_RATES = { TWD: 1, HKD: 0.245, JPY: 4.65, USD: 0.0338, EUR: 0.0312, KRW: 46.1, GBP: 0.0265, CNY: 0.243, THB: 1.09, SGD: 0.0438, IDR: 550, MYR: 0.132, CZK: 0.71, DKK: 0.233, CHF: 0.029 };
+const SYMBOLS = { TWD:'NT$', HKD:'HK$', JPY:'¥', USD:'US$', EUR:'€', KRW:'₩', GBP:'£', CNY:'CN¥', THB:'฿', SGD:'S$', MYR:'RM', CZK:'Kč', DKK:'kr', CHF:'CHF' };
 const ICONS = { 'Food & drink':'☕', Transport:'↗', Shopping:'◈', Stay:'⌂', Fun:'✦', Other:'•' };
 const store = { get: (key, fallback) => JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)), set: (key, value) => localStorage.setItem(key, JSON.stringify(value)) };
 SYMBOLS.IDR = 'Rp';
